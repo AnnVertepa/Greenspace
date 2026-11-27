@@ -1,0 +1,50 @@
+@model List<Greenspace.Models.Plant>
+@{
+    ViewData["Title"] = "Мои растения";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Мои растения</h2>
+    <a class="btn btn-primary" asp-action="Create">+ Добавить растение</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input type="text" name="species" value="@ViewBag.SpeciesFilter"
+               class="form-control" placeholder="Фильтр по виду..." />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Фильтр</button>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Растений пока нет. Добавьте первое!</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var p in Model)
+        {
+            <div class="col-12 col-sm-6 col-md-4">
+                <div class="card plant-card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@p.Name</h5>
+                        <p class="card-text mb-1"><small class="text-muted">@p.Species</small></p>
+                        <p class="card-text mb-1"><small>📍 @(p.Location ?? "—")</small></p>
+                        <p class="card-text"><small>📅 @p.AcquiredAt.ToString("dd.MM.yyyy")</small></p>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Открыть</a>
+                            <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">✏️</a>
+                            <form asp-action="Delete" asp-route-id="@p.Id" method="post"
+                                  onsubmit="return confirm('Удалить растение?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">🗑</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

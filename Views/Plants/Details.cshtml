@@ -1,0 +1,75 @@
+@model Greenspace.Models.Plant
+@using Greenspace.Models
+@{
+    ViewData["Title"] = Model.Name;
+    var events = ViewBag.Events as List<CareEvent> ?? new List<CareEvent>();
+    var locationTip = ViewBag.LocationTip as Greenspace.Models.CareTip;
+    var generalTip  = ViewBag.GeneralTip  as Greenspace.Models.CareTip;
+    var wateringTip = ViewBag.WateringTip as Greenspace.Models.CareTip;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">@Model.Name</h2>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary">✏️ Редактировать</a>
+        <a asp-action="Index" class="btn btn-sm btn-secondary">Назад</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <p class="mb-1"><strong>Вид:</strong> @Model.Species</p>
+        <p class="mb-1"><strong>Место:</strong> @(Model.Location ?? "—")</p>
+        <p class="mb-0"><strong>Приобретено:</strong> @Model.AcquiredAt.ToString("dd.MM.yyyy")</p>
+    </div>
+</div>
+
+@if (wateringTip != null)
+{
+    <div class="gs-tip">
+        <span class="tip-icon">💧</span><strong>Совет по поливу:</strong> @wateringTip.Text
+    </div>
+}
+@if (locationTip != null)
+{
+    <div class="gs-tip tip-location">
+        <span class="tip-icon">📍</span><strong>Где лучше поставить:</strong> @locationTip.Text
+        <br /><small>Сейчас растение стоит: @(Model.Location ?? "место не указано")</small>
+    </div>
+}
+@if (generalTip != null)
+{
+    <div class="gs-tip">
+        <span class="tip-icon">🌿</span><strong>На заметку:</strong> @generalTip.Text
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h3 class="h5 mb-0">История ухода</h3>
+    <a asp-action="AddCareEvent" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">+ Событие ухода</a>
+</div>
+
+@if (!events.Any())
+{
+    <p class="text-muted">Событий пока нет.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr><th>Дата</th><th>Тип</th><th>Комментарий</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var e in events)
+                {
+                    <tr>
+                        <td>@e.EventDate.ToString("dd.MM.yyyy")</td>
+                        <td>@e.EventType</td>
+                        <td>@e.Comment</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

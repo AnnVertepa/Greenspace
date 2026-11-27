@@ -1,0 +1,35 @@
+﻿@model List<Greenspace.Models.Plant>
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<section class="gs-hero">
+    <h1>Дневник комнатных растений</h1>
+    <p class="lead">Записывайте полив, удобрение и пересадку — и получайте советы по уходу.</p>
+    <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Register">Начать</a>
+</section>
+
+<h2 class="h4 mb-3">Последние растения</h2>
+@if (!Model.Any())
+{
+    <p class="text-muted">Пока нет растений.</p>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var p in Model)
+        {
+            <div class="col-12 col-sm-6 col-md-4">
+                <div class="card plant-card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@p.Name</h5>
+                        <p class="card-text mb-1"><small class="text-muted">@p.Species</small></p>
+                        <p class="card-text"><small>📍 @(p.Location ?? "место не указано")</small></p>
+                        <a asp-controller="Plants" asp-action="Details" asp-route-id="@p.Id"
+                           class="btn btn-sm btn-outline-primary">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,33 @@
+@model Greenspace.Models.User
+@{
+    ViewData["Title"] = "Профиль";
+}
+
+<h2 class="h4 mb-3">Профиль</h2>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <p class="mb-1"><strong>Имя:</strong> @Model.UserName</p>
+                <p class="mb-0"><strong>Email:</strong> @Model.Email</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="display-6">@ViewBag.PlantCount</div>
+                <div class="text-muted">растений</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="display-6">@ViewBag.EventCount</div>
+                <div class="text-muted">событий ухода</div>
+            </div>
+        </div>
+    </div>
+</div>

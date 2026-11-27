@@ -1,0 +1,40 @@
+@model Greenspace.Models.ViewModels.PlantFormViewModel
+@{
+    ViewData["Title"] = "Добавить растение";
+}
+
+<h2 class="h4 mb-3">Добавить растение</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Название</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Species" class="form-label">Вид</label>
+                <input asp-for="Species" class="form-control" placeholder="Кактус, Фикус, Орхидея..." />
+                <span asp-validation-for="Species" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Location" class="form-label">Где стоит</label>
+                <input asp-for="Location" class="form-control" placeholder="Подоконник, спальня..." />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="AcquiredAt" class="form-label">Дата приобретения</label>
+                <input asp-for="AcquiredAt" type="date" class="form-control" />
+                <span asp-validation-for="AcquiredAt" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

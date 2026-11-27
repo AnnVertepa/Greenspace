@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "Админ-панель";
+    var users  = ViewBag.Users  as List<Greenspace.Models.User>;
+    var plants = ViewBag.Plants as List<Greenspace.Models.Plant>;
+}
+
+<h2 class="h4 mb-3">Админ-панель</h2>
+
+<div class="mb-3">
+    <a asp-action="ManageUsers" class="btn btn-primary">Управление пользователями</a>
+</div>
+
+<h3 class="h5">Пользователи</h3>
+<div class="table-responsive mb-4">
+    <table class="table table-striped">
+        <thead><tr><th>Id</th><th>Имя</th><th>Email</th><th>Роль</th></tr></thead>
+        <tbody>
+            @foreach (var u in users ?? new())
+            {
+                <tr>
+                    <td>@u.Id</td>
+                    <td>@u.UserName</td>
+                    <td>@u.Email</td>
+                    <td>@(u.RoleId == 1 ? "Admin" : "User")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h3 class="h5">Все растения</h3>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead><tr><th>Id</th><th>Название</th><th>Вид</th><th>Владелец (UserId)</th></tr></thead>
+        <tbody>
+            @foreach (var p in plants ?? new())
+            {
+                <tr>
+                    <td>@p.Id</td>
+                    <td>@p.Name</td>
+                    <td>@p.Species</td>
+                    <td>@p.UserId</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

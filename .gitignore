@@ -1,0 +1,18 @@
+# ASP.NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+
+# Visual Studio
+.vs/
+*.sln.docstates
+
+# NuGet
+packages/
+
+# OS
+.DS_Store
+Thumbs.db
