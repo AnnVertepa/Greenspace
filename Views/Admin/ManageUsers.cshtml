@@ -1,29 +1,53 @@
-@model List<Greenspace.Models.User>
+@model IEnumerable<Greenspace.Models.User>
 @{
     ViewData["Title"] = "Управление пользователями";
 }
 
-<h2 class="h4 mb-3">Управление пользователями</h2>
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold" style="color: var(--primary-color);">👥 Пользователи</h1>
+        <a asp-action="Index" class="btn btn-outline-secondary">← Назад в админку</a>
+    </div>
 
-<div class="table-responsive">
-    <table class="table table-striped">
-        <thead><tr><th>Id</th><th>Имя</th><th>Email</th><th>Роль</th><th></th></tr></thead>
-        <tbody>
-            @foreach (var u in Model)
-            {
-                <tr>
-                    <td>@u.Id</td>
-                    <td>@u.UserName</td>
-                    <td>@u.Email</td>
-                    <td>@(u.RoleId == 1 ? "Admin" : "User")</td>
-                    <td>
-                        <button class="btn btn-sm btn-outline-secondary" disabled>Сменить роль</button>
-                        <button class="btn btn-sm btn-outline-danger" disabled>Удалить</button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm">@TempData["Info"]</div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Имя</th>
+                        <th>Email</th>
+                        <th>Текущая роль</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr class="align-middle">
+                            <td>@user.Id</td>
+                            <td class="fw-bold">@user.UserName</td>
+                            <td>@user.Email</td>
+                            <td><span class="badge @(user.Role?.Name == "Admin" ? "bg-danger" : "bg-success")">@user.Role?.Name</span></td>
+                            <td>
+                                <form asp-action="ChangeRole" method="post" class="d-flex gap-2" style="max-width: 300px;">
+                                    <input type="hidden" name="userId" value="@user.Id" />
+                                    <select name="newRoleId" class="form-select form-select-sm">
+                                        <option value="1">Admin</option>
+                                        <option value="2">User</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Сменить</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
-<p class="text-muted"><small>Кнопки заработают на этапе авторизации и EF.</small></p>
-<a asp-action="Index" class="btn btn-secondary">Назад в админ-панель</a>

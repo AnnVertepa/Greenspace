@@ -3,38 +3,73 @@
     ViewData["Title"] = "Добавить растение";
 }
 
-<h2 class="h4 mb-3">Добавить растение</h2>
+<div class="container mt-4" style="max-width: 600px;">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h3 class="mb-0 fw-bold" style="color: var(--primary-color);">🌱 Новое растение</h3>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-bold">Имя (название)</label>
+                    <input asp-for="Name" class="form-control" placeholder="Например: Мой любимый фикус" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
 
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Create" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="mb-3">
-                <label asp-for="Name" class="form-label">Название</label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Species" class="form-label">Вид</label>
-                <input asp-for="Species" class="form-control" placeholder="Кактус, Фикус, Орхидея..." />
-                <span asp-validation-for="Species" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Location" class="form-label">Где стоит</label>
-                <input asp-for="Location" class="form-control" placeholder="Подоконник, спальня..." />
-                <span asp-validation-for="Location" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="AcquiredAt" class="form-label">Дата приобретения</label>
-                <input asp-for="AcquiredAt" type="date" class="form-control" />
-                <span asp-validation-for="AcquiredAt" class="text-danger"></span>
-            </div>
-            <button type="submit" class="btn btn-primary">Сохранить</button>
-            <a asp-action="Index" class="btn btn-secondary">Отмена</a>
-        </form>
+                <div class="mb-3">
+                    <label asp-for="Species" class="form-label fw-bold">Вид растения</label>
+                    <select asp-for="Species" class="form-select" id="speciesSelect" asp-items="@(new SelectList(ViewBag.SpeciesList))">
+                        <option value="">-- Выберите вид --</option>
+                    </select>
+                    <span asp-validation-for="Species" class="text-danger"></span>
+                </div>
+
+                <!-- Блок для вывода рекомендации -->
+                <div id="tip-container" class="alert alert-success mt-3 d-none" style="border-left: 4px solid var(--primary-color);">
+                    <strong>💡 Совет по уходу:</strong> <span id="tip-text"></span>
+                </div>
+
+                <div class="mb-3 mt-3">
+                    <label asp-for="Location" class="form-label fw-bold">Местоположение (необязательно)</label>
+                    <input asp-for="Location" class="form-control" placeholder="Например: Подоконник на кухне" />
+                    <span asp-validation-for="Location" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="AcquiredAt" class="form-label fw-bold">Дата приобретения</label>
+                    <input asp-for="AcquiredAt" class="form-control" type="date" />
+                    <span asp-validation-for="AcquiredAt" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Назад</a>
+                    <button type="submit" class="btn btn-primary px-4">Сохранить растение</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        // Получаем словарь рекомендаций из C#
+        const generalTips = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.GeneralTips));
+        
+        const selectElement = document.getElementById('speciesSelect');
+        const tipContainer = document.getElementById('tip-container');
+        const tipText = document.getElementById('tip-text');
+
+        selectElement.addEventListener('change', function() {
+            const selectedSpecies = this.value;
+            
+            if (selectedSpecies && generalTips[selectedSpecies]) {
+                tipText.textContent = generalTips[selectedSpecies];
+                tipContainer.classList.remove('d-none');
+            } else {
+                tipContainer.classList.add('d-none');
+            }
+        });
+    </script>
 }

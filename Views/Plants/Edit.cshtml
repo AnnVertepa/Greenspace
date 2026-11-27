@@ -3,39 +3,52 @@
     ViewData["Title"] = "Редактировать растение";
 }
 
-<h2 class="h4 mb-3">Редактировать: @Model.Name</h2>
+<div class="container mt-4" style="max-width: 600px;">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h3 class="mb-0 fw-bold" style="color: var(--primary-color);">✏️ Редактировать: @Model.Name</h3>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Edit" method="post">
+                <!-- Скрытое поле для ID, чтобы контроллер знал, какое растение обновлять -->
+                <input type="hidden" asp-for="Id" />
 
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Edit" method="post">
-            <input type="hidden" asp-for="Id" />
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="mb-3">
-                <label asp-for="Name" class="form-label">Название</label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Species" class="form-label">Вид</label>
-                <input asp-for="Species" class="form-control" />
-                <span asp-validation-for="Species" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Location" class="form-label">Где стоит</label>
-                <input asp-for="Location" class="form-control" />
-                <span asp-validation-for="Location" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="AcquiredAt" class="form-label">Дата приобретения</label>
-                <input asp-for="AcquiredAt" type="date" class="form-control" />
-                <span asp-validation-for="AcquiredAt" class="text-danger"></span>
-            </div>
-            <button type="submit" class="btn btn-primary">Сохранить</button>
-            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Отмена</a>
-        </form>
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-bold">Название</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Species" class="form-label fw-bold">Вид</label>
+                    <!-- Вот здесь мы заменили input на select -->
+                    <select asp-for="Species" class="form-select" asp-items="@(new SelectList(ViewBag.SpeciesList))">
+                        <option value="">-- Выберите вид --</option>
+                    </select>
+                    <span asp-validation-for="Species" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Location" class="form-label fw-bold">Где стоит</label>
+                    <input asp-for="Location" class="form-control" />
+                    <span asp-validation-for="Location" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="AcquiredAt" class="form-label fw-bold">Дата приобретения</label>
+                    <input asp-for="AcquiredAt" class="form-control" type="date" />
+                    <span asp-validation-for="AcquiredAt" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-primary px-4">Сохранить</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 }

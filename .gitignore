@@ -16,3 +16,9 @@ packages/
 # OS
 .DS_Store
 Thumbs.db
+
+# Базы данных SQLite
+*.db
+*.db-shm
+*.db-wal
+

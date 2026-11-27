@@ -1,75 +1,125 @@
 @model Greenspace.Models.Plant
-@using Greenspace.Models
 @{
     ViewData["Title"] = Model.Name;
-    var events = ViewBag.Events as List<CareEvent> ?? new List<CareEvent>();
-    var locationTip = ViewBag.LocationTip as Greenspace.Models.CareTip;
-    var generalTip  = ViewBag.GeneralTip  as Greenspace.Models.CareTip;
-    var wateringTip = ViewBag.WateringTip as Greenspace.Models.CareTip;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="h4 mb-0">@Model.Name</h2>
-    <div>
-        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary">✏️ Редактировать</a>
-        <a asp-action="Index" class="btn btn-sm btn-secondary">Назад</a>
-    </div>
-</div>
+<div class="container mt-4">
+    <!-- Сообщение об успешном добавлении события -->
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm mb-4">@TempData["Info"]</div>
+    }
 
-<div class="card mb-4">
-    <div class="card-body">
-        <p class="mb-1"><strong>Вид:</strong> @Model.Species</p>
-        <p class="mb-1"><strong>Место:</strong> @(Model.Location ?? "—")</p>
-        <p class="mb-0"><strong>Приобретено:</strong> @Model.AcquiredAt.ToString("dd.MM.yyyy")</p>
+    <!-- Шапка с названием и кнопками -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold mb-0" style="color: var(--primary-color);">@Model.Name</h1>
+        <div>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">✏️ Редактировать</a>
+            <a asp-action="Index" class="btn btn-secondary ms-2">Назад</a>
+        </div>
     </div>
-</div>
 
-@if (wateringTip != null)
-{
-    <div class="gs-tip">
-        <span class="tip-icon">💧</span><strong>Совет по поливу:</strong> @wateringTip.Text
+    <!-- Карточка с информацией о растении -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="row">
+                <div class="col-md-4 mb-2">
+                    <span class="text-muted d-block small">Вид:</span>
+                    <span class="fw-bold fs-5">@Model.Species</span>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <span class="text-muted d-block small">Место:</span>
+                    <span class="fw-bold fs-5">@(string.IsNullOrEmpty(Model.Location) ? "Не указано" : Model.Location)</span>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <span class="text-muted d-block small">Приобретено:</span>
+                    <span class="fw-bold fs-5">@Model.AcquiredAt.ToShortDateString()</span>
+                </div>
+            </div>
+        </div>
     </div>
-}
-@if (locationTip != null)
-{
-    <div class="gs-tip tip-location">
-        <span class="tip-icon">📍</span><strong>Где лучше поставить:</strong> @locationTip.Text
-        <br /><small>Сейчас растение стоит: @(Model.Location ?? "место не указано")</small>
-    </div>
-}
-@if (generalTip != null)
-{
-    <div class="gs-tip">
-        <span class="tip-icon">🌿</span><strong>На заметку:</strong> @generalTip.Text
-    </div>
-}
 
-<div class="d-flex justify-content-between align-items-center mb-2">
-    <h3 class="h5 mb-0">История ухода</h3>
-    <a asp-action="AddCareEvent" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">+ Событие ухода</a>
-</div>
+    <!-- БЛОК РЕКОМЕНДАЦИЙ -->
+    @{
+        var generalTip = ViewBag.GeneralTip as string;
+        var locationTip = ViewBag.LocationTip as string;
+        var wateringTip = ViewBag.WateringTip as string;
+        bool hasTips = (!string.IsNullOrEmpty(generalTip) && generalTip != "Администратор пока не добавил рекомендацию для этого растения.") ||
+                       (!string.IsNullOrEmpty(locationTip) && locationTip != "Администратор пока не добавил рекомендацию для этого растения.") ||
+                       (!string.IsNullOrEmpty(wateringTip) && wateringTip != "Администратор пока не добавил рекомендацию для этого растения.");
+    }
 
-@if (!events.Any())
-{
-    <p class="text-muted">Событий пока нет.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <thead>
-                <tr><th>Дата</th><th>Тип</th><th>Комментарий</th></tr>
-            </thead>
-            <tbody>
-                @foreach (var e in events)
-                {
+    @if (hasTips)
+    {
+        <div class="card border-0 shadow-sm mb-4" style="background-color: #e8f5e9; border-left: 5px solid var(--primary-color) !important;">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-3" style="color: var(--primary-color);">💡 Рекомендации по уходу</h4>
+                
+                <div class="row">
+                    @if (!string.IsNullOrEmpty(generalTip) && generalTip != "Администратор пока не добавил рекомендацию для этого растения.")
+                    {
+                        <div class="col-md-4 mb-3 mb-md-0">
+                            <h6 class="fw-bold">🌿 Общий совет</h6>
+                            <p class="text-secondary mb-0">@generalTip</p>
+                        </div>
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(locationTip) && locationTip != "Администратор пока не добавил рекомендацию для этого растения.")
+                    {
+                        <div class="col-md-4 mb-3 mb-md-0">
+                            <h6 class="fw-bold">📍 Где разместить</h6>
+                            <p class="text-secondary mb-0">@locationTip</p>
+                        </div>
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(wateringTip) && wateringTip != "Администратор пока не добавил рекомендацию для этого растения.")
+                    {
+                        <div class="col-md-4">
+                            <h6 class="fw-bold">💧 Полив</h6>
+                            <p class="text-secondary mb-0">@wateringTip</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- История ухода -->
+    <div class="d-flex justify-content-between align-items-center mb-3 mt-5">
+        <h3 class="fw-bold mb-0">История ухода</h3>
+        <a asp-action="AddCareEvent" asp-route-id="@Model.Id" class="btn btn-primary">+ Событие ухода</a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
                     <tr>
-                        <td>@e.EventDate.ToString("dd.MM.yyyy")</td>
-                        <td>@e.EventType</td>
-                        <td>@e.Comment</td>
+                        <th class="ps-4">Дата</th>
+                        <th>Тип</th>
+                        <th>Комментарий</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @if (ViewBag.Events != null && ((IEnumerable<Greenspace.Models.CareEvent>)ViewBag.Events).Any())
+                    {
+                        foreach (var ev in (IEnumerable<Greenspace.Models.CareEvent>)ViewBag.Events)
+                        {
+                            <tr>
+                                <td class="ps-4">@ev.EventDate.ToShortDateString()</td>
+                                <td>@ev.EventType</td>
+                                <td>@(string.IsNullOrEmpty(ev.Comment) ? "—" : ev.Comment)</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center py-4 text-muted">Событий ухода пока нет.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
-}
+</div>

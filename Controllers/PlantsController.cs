@@ -2,60 +2,102 @@ using Microsoft.AspNetCore.Mvc;
 using Greenspace.Models;
 using Greenspace.Models.ViewModels;
 using Greenspace.Services;
+using Greenspace.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace Greenspace.Controllers;
 
 public class PlantsController : Controller
 {
     private readonly CareTipService _tips;
-    public PlantsController(CareTipService tips) => _tips = tips;
+    private readonly ApplicationDbContext _context;
+    private readonly int _currentUserId = 2; 
+
+    public PlantsController(CareTipService tips, ApplicationDbContext context)
+    {
+        _tips = tips;
+        _context = context;
+    }
 
     public IActionResult Index(string? species, int page = 1)
     {
-        var plants = SeedData.Plants.AsEnumerable();
+        var plants = _context.Plants.Where(p => p.UserId == _currentUserId).AsQueryable();
+        
         if (!string.IsNullOrWhiteSpace(species))
-            plants = plants.Where(p => p.Species.Contains(species, StringComparison.OrdinalIgnoreCase));
+            plants = plants.Where(p => p.Species.Contains(species));
 
         ViewBag.SpeciesFilter = species;
         ViewBag.Page = page;
-        return View(plants.ToList());
+        
+        var pageSize = 10;
+        var pagedPlants = plants.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+        
+        return View(pagedPlants);
     }
 
     [HttpGet]
-    public IActionResult Create() => View(new PlantFormViewModel());
+    public IActionResult Create()
+    {
+        ViewBag.SpeciesList = _context.PlantSpecies.Select(s => s.Name).ToList();
+        var generalTips = _context.PlantTips.Where(t => t.Category == "General").ToDictionary(t => t.Species, t => t.Text);
+        ViewBag.GeneralTips = generalTips;
+        return View(new PlantFormViewModel());
+    }
 
     [HttpPost]
     public IActionResult Create(PlantFormViewModel vm)
     {
         if (vm.AcquiredAt > DateTime.Today)
             ModelState.AddModelError(nameof(vm.AcquiredAt), "Дата не может быть в будущем");
-        if (!ModelState.IsValid) return View(vm);
+            
+        if (!ModelState.IsValid) 
+        {
+            ViewBag.SpeciesList = _context.PlantSpecies.Select(s => s.Name).ToList();
+            var generalTips = _context.PlantTips.Where(t => t.Category == "General").ToDictionary(t => t.Species, t => t.Text);
+            ViewBag.GeneralTips = generalTips;
+            return View(vm);
+        }
 
-        TempData["Info"] = "Сохранение растений — этап EF.";
+        var plant = new Plant
+        {
+            Name = vm.Name,
+            Species = vm.Species,
+            Location = vm.Location,
+            AcquiredAt = vm.AcquiredAt,
+            UserId = _currentUserId
+        };
+
+        _context.Plants.Add(plant);
+        _context.SaveChanges();
+
+        TempData["Info"] = "Растение успешно добавлено!";
         return RedirectToAction(nameof(Index));
     }
 
-    // GET /plants/{id}
     public IActionResult Details(int id)
     {
-        var plant = SeedData.Plants.FirstOrDefault(p => p.Id == id);
+        var plant = _context.Plants.FirstOrDefault(p => p.Id == id && p.UserId == _currentUserId);
         if (plant is null) return NotFoundView();
 
-        ViewBag.Events = SeedData.CareEvents
+        ViewBag.Events = _context.CareEvents
             .Where(e => e.PlantId == id)
             .OrderByDescending(e => e.EventDate)
             .ToList();
-        ViewBag.LocationTip = _tips.Get(plant.SpeciesKey, "Location");
-        ViewBag.GeneralTip  = _tips.Get(plant.SpeciesKey, "General");
+            
+        // Передаем рекомендации в View
+        ViewBag.LocationTip = _tips.Get(plant.Species, "Location");
+        ViewBag.GeneralTip  = _tips.Get(plant.Species, "General");
+        ViewBag.WateringTip = _tips.Get(plant.Species, "Watering");
         return View(plant);
     }
 
     [HttpGet]
     public IActionResult Edit(int id)
     {
-        var plant = SeedData.Plants.FirstOrDefault(p => p.Id == id);
+        var plant = _context.Plants.FirstOrDefault(p => p.Id == id && p.UserId == _currentUserId);
         if (plant is null) return NotFoundView();
 
+        ViewBag.SpeciesList = _context.PlantSpecies.Select(s => s.Name).ToList();
         return View(new PlantFormViewModel
         {
             Id = plant.Id,
@@ -71,23 +113,43 @@ public class PlantsController : Controller
     {
         if (vm.AcquiredAt > DateTime.Today)
             ModelState.AddModelError(nameof(vm.AcquiredAt), "Дата не может быть в будущем");
-        if (!ModelState.IsValid) return View(vm);
+            
+        if (!ModelState.IsValid) 
+        {
+            ViewBag.SpeciesList = _context.PlantSpecies.Select(s => s.Name).ToList();
+            return View(vm);
+        }
 
-        TempData["Info"] = "Редактирование — этап EF.";
+        var plant = _context.Plants.FirstOrDefault(p => p.Id == vm.Id && p.UserId == _currentUserId);
+        if (plant is null) return NotFoundView();
+
+        plant.Name = vm.Name;
+        plant.Species = vm.Species;
+        plant.Location = vm.Location;
+        plant.AcquiredAt = vm.AcquiredAt;
+
+        _context.SaveChanges();
+        TempData["Info"] = "Изменения сохранены!";
         return RedirectToAction(nameof(Details), new { id = vm.Id });
     }
 
     [HttpPost]
     public IActionResult Delete(int id)
     {
-        TempData["Info"] = "Удаление — этап EF.";
+        var plant = _context.Plants.FirstOrDefault(p => p.Id == id && p.UserId == _currentUserId);
+        if (plant != null)
+        {
+            _context.Plants.Remove(plant);
+            _context.SaveChanges();
+            TempData["Info"] = "Растение удалено.";
+        }
         return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]
     public IActionResult AddCareEvent(int id)
     {
-        var plant = SeedData.Plants.FirstOrDefault(p => p.Id == id);
+        var plant = _context.Plants.FirstOrDefault(p => p.Id == id && p.UserId == _currentUserId);
         if (plant is null) return NotFoundView();
         return View(new CareEventFormViewModel { PlantId = id });
     }
@@ -99,15 +161,22 @@ public class PlantsController : Controller
             ModelState.AddModelError(nameof(vm.EventDate), "Дата не может быть в будущем");
         if (!ModelState.IsValid) return View(vm);
 
-        var plant = SeedData.Plants.FirstOrDefault(p => p.Id == vm.PlantId);
+        var plant = _context.Plants.FirstOrDefault(p => p.Id == vm.PlantId && p.UserId == _currentUserId);
         if (plant is null) return NotFoundView();
 
-        ViewBag.WateringTip = _tips.Get(plant.SpeciesKey, "Watering");
-        ViewBag.Info = "Событие сохранено (заглушка — на этапе EF пойдёт в БД).";
-        ViewBag.Events = SeedData.CareEvents.Where(e => e.PlantId == vm.PlantId).ToList();
-        ViewBag.LocationTip = _tips.Get(plant.SpeciesKey, "Location");
-        ViewBag.GeneralTip  = _tips.Get(plant.SpeciesKey, "General");
-        return View("Details", plant);
+        var careEvent = new CareEvent
+        {
+            PlantId = vm.PlantId,
+            EventType = vm.EventType,
+            EventDate = vm.EventDate,
+            Comment = vm.Comment
+        };
+
+        _context.CareEvents.Add(careEvent);
+        _context.SaveChanges();
+
+        TempData["Info"] = "Событие ухода успешно добавлено!";
+        return RedirectToAction(nameof(Details), new { id = vm.PlantId });
     }
 
     private IActionResult NotFoundView()

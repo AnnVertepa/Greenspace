@@ -1,47 +1,140 @@
+@model IEnumerable<Greenspace.Models.PlantTip>
 @{
     ViewData["Title"] = "Админ-панель";
-    var users  = ViewBag.Users  as List<Greenspace.Models.User>;
-    var plants = ViewBag.Plants as List<Greenspace.Models.Plant>;
+
+    string TranslateCategory(string category) => category switch
+    {
+        "General" => "Общий совет",
+        "Location" => "Местоположение",
+        "Watering" => "Полив",
+        _ => category
+    };
 }
 
-<h2 class="h4 mb-3">Админ-панель</h2>
+<div class="container mt-4">
+    <h1 class="fw-bold mb-4" style="color: var(--primary-color);">⚙️ Админ-панель</h1>
 
-<div class="mb-3">
-    <a asp-action="ManageUsers" class="btn btn-primary">Управление пользователями</a>
-</div>
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm">@TempData["Info"]</div>
+    }
 
-<h3 class="h5">Пользователи</h3>
-<div class="table-responsive mb-4">
-    <table class="table table-striped">
-        <thead><tr><th>Id</th><th>Имя</th><th>Email</th><th>Роль</th></tr></thead>
-        <tbody>
-            @foreach (var u in users ?? new())
-            {
-                <tr>
-                    <td>@u.Id</td>
-                    <td>@u.UserName</td>
-                    <td>@u.Email</td>
-                    <td>@(u.RoleId == 1 ? "Admin" : "User")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
+    <div class="row g-3 mb-5">
+        <div class="col-md-6">
+            <div class="card bg-success text-white h-100 border-0">
+                <div class="card-body text-center py-4">
+                    <h5 class="card-title">Всего пользователей</h5>
+                    <h2 class="display-5 fw-bold mb-0">@ViewBag.UsersCount</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <a asp-action="ManageUsers" class="card text-decoration-none text-dark h-100 border-0 d-flex align-items-center justify-content-center">
+                <div class="card-body text-center py-4">
+                    <h5 class="card-title mb-0">👥 Управление пользователями</h5>
+                </div>
+            </a>
+        </div>
+    </div>
 
-<h3 class="h5">Все растения</h3>
-<div class="table-responsive">
-    <table class="table table-striped">
-        <thead><tr><th>Id</th><th>Название</th><th>Вид</th><th>Владелец (UserId)</th></tr></thead>
-        <tbody>
-            @foreach (var p in plants ?? new())
-            {
-                <tr>
-                    <td>@p.Id</td>
-                    <td>@p.Name</td>
-                    <td>@p.Species</td>
-                    <td>@p.UserId</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <!-- Таблица рекомендаций -->
+    <div class="card border-0 shadow-sm mb-5">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+            <h4 class="mb-0 fw-bold">📝 Виды и рекомендации</h4>
+            <a asp-action="AddSpecies" class="btn btn-primary">➕ Добавить вид растения</a>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 30%;" class="ps-4">Вид растения</th>
+                        <th style="width: 20%;">Категория</th>
+                        <th style="width: 50%;">Текст рекомендации</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var group in Model.GroupBy(t => t.Species))
+                    {
+                        var isFirst = true;
+                        foreach (var tip in group)
+                        {
+                            <tr>
+                                @if (isFirst)
+                                {
+                                    <td class="fw-bold text-success align-middle ps-4" rowspan="@group.Count()">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span>🌱 @group.Key</span>
+                                            <div class="d-flex gap-1">
+                                                <!-- Кнопки управления видом -->
+                                                <a asp-action="EditSpecies" asp-route-name="@group.Key" class="btn btn-sm btn-outline-secondary" title="Редактировать вид и советы">✏️</a>
+                                                <form asp-action="DeleteSpecies" asp-route-name="@group.Key" method="post" onsubmit="return confirm('Удалить этот вид и все его рекомендации?');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить вид">🗑️</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    isFirst = false;
+                                }
+                                <td>
+                                    <span class="badge @(tip.Category == "General" ? "bg-success" : tip.Category == "Watering" ? "bg-primary" : "bg-warning text-dark")">
+                                        @TranslateCategory(tip.Category)
+                                    </span>
+                                </td>
+                                <td>@tip.Text</td>
+                            </tr>
+                        }
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="3" class="text-center py-4 text-muted">Рекомендаций пока нет.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Таблица всех растений (пользовательских) -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h4 class="mb-0 fw-bold">🌿 Растения пользователей</h4>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">ID</th>
+                        <th>Название</th>
+                        <th>Вид</th>
+                        <th>Владелец</th>
+                        <th>Место</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var plant in (IEnumerable<Greenspace.Models.Plant>)ViewBag.AllPlants)
+                    {
+                        <tr class="align-middle">
+                            <td class="ps-4">@plant.Id</td>
+                            <td class="fw-bold">@plant.Name</td>
+                            <td>@plant.Species</td>
+                            <td>@(plant.User?.UserName ?? "Неизвестно")</td>
+                            <td>@plant.Location</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a asp-action="EditPlant" asp-route-id="@plant.Id" class="btn btn-sm btn-outline-secondary" title="Редактировать">✏️</a>
+                                    <form asp-action="DeletePlant" asp-route-id="@plant.Id" method="post" onsubmit="return confirm('Удалить это растение?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить">🗑️</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (!((IEnumerable<Greenspace.Models.Plant>)ViewBag.AllPlants).Any())
+                    {
+                        <tr><td colspan="6" class="text-center py-4 text-muted">В системе пока нет добавленных растений.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>

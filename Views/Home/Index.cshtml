@@ -1,35 +1,84 @@
-﻿@model List<Greenspace.Models.Plant>
+﻿@model IEnumerable<Greenspace.Models.Plant>
 @{
     ViewData["Title"] = "Главная";
 }
 
-<section class="gs-hero">
-    <h1>Дневник комнатных растений</h1>
-    <p class="lead">Записывайте полив, удобрение и пересадку — и получайте советы по уходу.</p>
-    <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Register">Начать</a>
-</section>
+<!-- Приветственный блок (Hero section) -->
+<div class="p-5 mb-5 rounded-4 shadow-sm text-white" style="background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);">
+    <div class="container-fluid py-3">
+        <h1 class="display-4 fw-bold mb-3">🌿 Greenspace</h1>
+        <p class="col-md-8 fs-4 mb-4">Ваш личный дневник комнатных растений. Следите за поливом, удобрением и пересадкой в одном месте.</p>
+        <a asp-controller="Plants" asp-action="Index" class="btn btn-light btn-lg px-4 fw-bold" style="color: #2e7d32;">
+            Мои растения →
+        </a>
+    </div>
+</div>
 
-<h2 class="h4 mb-3">Последние растения</h2>
-@if (!Model.Any())
-{
-    <p class="text-muted">Пока нет растений.</p>
-}
-else
-{
-    <div class="row g-3">
-        @foreach (var p in Model)
-        {
-            <div class="col-12 col-sm-6 col-md-4">
-                <div class="card plant-card h-100">
-                    <div class="card-body">
-                        <h5 class="card-title">@p.Name</h5>
-                        <p class="card-text mb-1"><small class="text-muted">@p.Species</small></p>
-                        <p class="card-text"><small>📍 @(p.Location ?? "место не указано")</small></p>
-                        <a asp-controller="Plants" asp-action="Details" asp-route-id="@p.Id"
-                           class="btn btn-sm btn-outline-primary">Подробнее</a>
+<!-- Секция с последними добавленными растениями -->
+<div class="container mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold" style="color: var(--primary-color);">Последние добавленные</h2>
+        <a asp-controller="Plants" asp-action="Create" class="btn btn-outline-success">➕ Добавить своё</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info border-0 shadow-sm text-center py-4">
+            <h5 class="mb-1">Пока здесь пусто</h5>
+            <p class="mb-0 text-muted">Добавьте своё первое растение, чтобы оно появилось на этой странице!</p>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+            @foreach (var plant in Model)
+            {
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold" style="color: var(--primary-color);">@plant.Name</h5>
+                            <h6 class="card-subtitle mb-3 text-muted">@plant.Species</h6>
+                            
+                            <p class="card-text text-secondary" style="font-size: 0.9rem;">
+                                <span class="d-block mb-1">📍 @(string.IsNullOrEmpty(plant.Location) ? "Место не указано" : plant.Location)</span>
+                                <span class="d-block">📅 @plant.AcquiredAt.ToShortDateString()</span>
+                            </p>
+                        </div>
+                        <div class="card-footer bg-transparent border-0 pb-3">
+                            <a asp-controller="Plants" asp-action="Details" asp-route-id="@plant.Id" class="btn btn-sm btn-outline-success w-100">
+                                Подробнее
+                            </a>
+                        </div>
                     </div>
                 </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Блок с фичами (для красоты) -->
+<div class="container mb-5">
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="p-4 bg-white rounded-4 shadow-sm h-100">
+                <div class="fs-1 mb-2">💧</div>
+                <h5 class="fw-bold">Учёт полива</h5>
+                <p class="text-muted mb-0">Записывайте каждое событие ухода, чтобы не забыть, когда вы полили растение в последний раз.</p>
             </div>
-        }
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 bg-white rounded-4 shadow-sm h-100">
+                <div class="fs-1 mb-2">📚</div>
+                <h5 class="fw-bold">База знаний</h5>
+                <p class="text-muted mb-0">Получайте рекомендации по уходу за каждым видом растения от нашего администратора.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 bg-white rounded-4 shadow-sm h-100">
+                <div class="fs-1 mb-2">📊</div>
+                <h5 class="fw-bold">Статистика</h5>
+                <p class="text-muted mb-0">Следите за количеством своих растений и событий ухода в личном профиле.</p>
+            </div>
+        </div>
     </div>
-}
+</div>

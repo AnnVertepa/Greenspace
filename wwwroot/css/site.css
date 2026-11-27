@@ -1,77 +1,88 @@
 :root {
-    --gs-primary: #2e7d32;
-    --gs-primary-dark: #1b5e20;
-    --gs-accent: #81c784;
-    --gs-bg: #f4faf4;
-    --gs-blue: #0288d1;
+    --primary-color: #2e7d32; /* Глубокий зеленый */
+    --primary-light: #4caf50;
+    --bg-color: #f4f9f4; /* Светло-зеленый фон */
 }
-
-html { font-size: 15px; }
-@media (min-width: 768px) { html { font-size: 16px; } }
 
 body {
-    background-color: var(--gs-bg);
-    margin-bottom: 60px;
-    display: flex;
+    background-color: var(--bg-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
     min-height: 100vh;
+    display: flex;
     flex-direction: column;
 }
-main { flex: 1 0 auto; }
 
-.gs-navbar { background-color: var(--gs-primary); }
-.gs-navbar .nav-link,
-.gs-navbar .navbar-brand { color: #fff !important; }
-.gs-navbar .nav-link:hover { color: var(--gs-accent) !important; }
+main {
+    flex: 1;
+}
+
+.navbar {
+    background-color: white !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.navbar-brand {
+    font-weight: 800;
+    color: var(--primary-color) !important;
+    font-size: 1.6rem;
+    letter-spacing: -0.5px;
+}
+
+.nav-link {
+    font-weight: 500;
+    color: #555 !important;
+    transition: color 0.2s;
+}
+
+.nav-link:hover {
+    color: var(--primary-color) !important;
+}
+
+.card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+    background: white;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(46, 125, 50, 0.15);
+}
+
+/* Исключение для карточек в админке, чтобы они не прыгали */
+.card.bg-success:hover, .card.bg-primary:hover, .card.bg-info:hover {
+    transform: none;
+}
 
 .btn-primary {
-    background-color: var(--gs-primary);
-    border-color: var(--gs-primary);
-}
-.btn-primary:hover,
-.btn-primary:focus {
-    background-color: var(--gs-primary-dark);
-    border-color: var(--gs-primary-dark);
-}
-.btn-outline-primary {
-    color: var(--gs-primary);
-    border-color: var(--gs-primary);
-}
-.btn-outline-primary:hover {
-    background-color: var(--gs-primary);
-    border-color: var(--gs-primary);
-    color: #fff;
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-weight: 600;
 }
 
-.card { border-color: var(--gs-accent); }
-.card-header { background-color: #e8f5e9; }
-
-.gs-tip {
-    border-left: 4px solid var(--gs-primary);
-    background-color: #e8f5e9;
-    border-radius: .5rem;
-    padding: .75rem 1rem;
-    margin-bottom: 1rem;
-}
-.gs-tip.tip-location {
-    border-left-color: var(--gs-blue);
-    background-color: #e1f5fe;
-}
-.gs-tip .tip-icon { font-size: 1.2rem; margin-right: .4rem; }
-
-.gs-hero {
-    background: linear-gradient(135deg, #e8f5e9 0%, #f4faf4 100%);
-    border-radius: .75rem;
-    padding: 2.5rem 1.5rem;
-    margin-bottom: 2rem;
-    text-align: center;
-}
-.gs-hero h1 { color: var(--gs-primary-dark); }
-
-.gs-footer {
-    background-color: #e8f5e9;
-    color: #4e5b4e;
-    flex-shrink: 0;
+.btn-primary:hover {
+    background-color: var(--primary-light);
+    border-color: var(--primary-light);
 }
 
-.plant-card { transition: transform .15s ease; }
-.plant-card:hover { transform: translateY(-3px); }
+.form-control, .form-select {
+    border-radius: 8px;
+    border: 1px solid #ced4da;
+    padding: 10px 15px;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 0.25rem rgba(76, 175, 80, 0.25);
+}
+
+footer {
+    background-color: white;
+    border-top: 1px solid #e9ecef;
+    margin-top: auto;
+}
